@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iskander Tracker Ledger — Трекер доходов и расходов</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Боковая панель навигации -->
+      <aside class="sidebar" id="sidebar" aria-label="Боковая навигация">
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">ITL</div>
+            <div class="brand-text">
+              <span class="brand-title">Iskander Tracker Ledger</span>
+              <span class="brand-subtitle">Финансы · CRUD</span>
+            </div>
+          </div>
+          <button type="button" class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Закрыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Разделы">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="9" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="14" width="8" height="7" rx="1.5" /></svg>
+            <span>Дашборд</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" /></svg>
+            <span>Операции</span>
+            <span class="nav-badge tabular" id="nav-tx-count">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="accounts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M16 14h3" /></svg>
+            <span>Счета</span>
+            <span class="nav-badge tabular" id="nav-acc-count">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="budgets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M6 15V9M12 15V5M18 15v-4" /></svg>
+            <span>Бюджеты</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="categories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h8l9 9-7 7-9-9z" /><circle cx="7.5" cy="8.5" r="1.2" /></svg>
+            <span>Категории</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="recurring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3L21 9M20 12a8 8 0 0 1-14 5.3L3 15" /><path d="M21 4v5h-5M3 20v-5h5" /></svg>
+            <span>Автоплатежи</span>
+            <span class="nav-badge tabular" id="nav-rec-count">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
+            <span>Данные и настройки</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-summary-card">
+          <div class="summary-card-head">
+            <span>Капитал на счетах</span>
+            <span class="pill-mini">Итого</span>
+          </div>
+          <div class="summary-balance tabular" id="sidebar-total-balance">0 ₽</div>
+          <div class="sidebar-wallets-mini" id="sidebar-wallets-mini"></div>
+        </div>
+
+        <div class="hotkeys-hint">
+          <span><kbd>N</kbd> Новая</span>
+          <span><kbd>Ctrl+K</kbd> Поиск</span>
+          <span><kbd>1–7</kbd> Вкладки</span>
+        </div>
+      </aside>
+
+      <!-- Основная рабочая область -->
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-main-row">
+            <div class="topbar-left">
+              <button type="button" class="icon-btn mobile-only" id="btn-open-sidebar" aria-label="Открыть меню">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </button>
+              <div>
+                <h1 class="page-title" id="page-title">Финансовый дашборд</h1>
+                <p class="page-subtitle" id="page-subtitle">Сводка ключевых показателей и графики доходов и расходов</p>
+              </div>
+            </div>
+
+            <div class="topbar-controls">
+              <div class="period-pills" id="period-pills" role="group" aria-label="Быстрый выбор периода">
+                <button type="button" class="period-pill" data-period="7d">7Д</button>
+                <button type="button" class="period-pill" data-period="30d">30Д</button>
+                <button type="button" class="period-pill" data-period="month">Месяц</button>
+                <button type="button" class="period-pill active" data-period="6m">6М</button>
+                <button type="button" class="period-pill" data-period="1y">Год</button>
+                <button type="button" class="period-pill" data-period="all">Всё</button>
+                <button type="button" class="period-pill" data-period="custom">Период</button>
+              </div>
+
+              <div class="custom-dates hidden" id="custom-dates">
+                <input type="date" id="custom-from" class="input-date" aria-label="Дата с" />
+                <span class="date-sep">—</span>
+                <input type="date" id="custom-to" class="input-date" aria-label="Дата по" />
+              </div>
+
+              <select id="select-currency" class="select-control" aria-label="Валюта">
+                <option value="RUB">₽ RUB</option>
+                <option value="UZS">сўм UZS</option>
+                <option value="USD">$ USD</option>
+                <option value="EUR">€ EUR</option>
+              </select>
+
+              <button type="button" class="icon-btn" id="btn-theme-toggle" title="Светлая / тёмная тема" aria-label="Переключить тему">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5 19 19M2 12h2M20 12h2M5 19l1.5-1.5M17.5 6.5 19 5" />
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+                </svg>
+              </button>
+
+              <button type="button" class="btn btn-primary" id="btn-add-transaction" title="Новая операция (N)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                <span>Добавить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Горизонтальная панель вкладок со скользящим индикатором -->
+          <div class="tabs-bar-wrap">
+            <nav class="tabs-bar" id="tabs-bar" role="tablist" aria-label="Области проекта">
+              <div class="tabs-indicator" id="tabs-indicator" aria-hidden="true"></div>
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-view="dashboard">
+                <span>Дашборд</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="transactions">
+                <span>Операции</span>
+                <span class="tab-count tabular" id="tab-tx-count">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="accounts">
+                <span>Счета</span>
+                <span class="tab-count tabular" id="tab-acc-count">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="budgets">
+                <span>Бюджеты</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="categories">
+                <span>Категории</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="recurring">
+                <span>Автоплатежи</span>
+                <span class="tab-count tabular" id="tab-rec-count">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="settings">
+                <span>Данные и настройки</span>
+              </button>
+            </nav>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- Баннер запланированных автоплатежей -->
+          <div class="due-banner hidden" id="due-recurring-banner">
+            <div class="due-banner-info">
+              <strong id="due-banner-text">Есть запланированные автоплатежи</strong>
+              <span>Проведите их одним нажатием, чтобы обновить баланс и аналитику.</span>
+            </div>
+            <div class="due-banner-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-goto-view="recurring">Открыть вкладку</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-run-due-recurring">Провести сейчас</button>
+            </div>
+          </div>
+
+          <div class="views-stage" id="views-stage">
+            <!-- ВКЛАДКА 1: ДАШБОРД (KPI И ГРАФИКИ) -->
+            <section class="view-section active" id="view-dashboard" role="tabpanel" aria-label="Дашборд">
+              <div class="kpi-grid">
+                <article class="kpi-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Чистый баланс</span>
+                    <span class="kpi-icon balance">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2" /><path d="M16 12h4" /></svg>
+                    </span>
+                  </div>
+                  <div class="kpi-value tabular" id="kpi-net">0 ₽</div>
+                  <div class="kpi-meta">
+                    <span class="delta-badge" id="kpi-net-delta">—</span>
+                    <span class="kpi-subtext" id="kpi-net-sub">Профицит периода</span>
+                  </div>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Общие доходы</span>
+                    <span class="kpi-icon income">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                    </span>
+                  </div>
+                  <div class="kpi-value tabular" id="kpi-income">0 ₽</div>
+                  <div class="kpi-meta">
+                    <span class="delta-badge" id="kpi-income-delta">—</span>
+                    <span class="kpi-subtext tabular" id="kpi-income-avg">Ср. чек: 0 ₽</span>
+                  </div>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Общие расходы</span>
+                    <span class="kpi-icon expense">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7 17 17M17 9v8H9" /></svg>
+                    </span>
+                  </div>
+                  <div class="kpi-value tabular" id="kpi-expense">0 ₽</div>
+                  <div class="kpi-meta">
+                    <span class="delta-badge" id="kpi-expense-delta">—</span>
+                    <span class="kpi-subtext tabular" id="kpi-expense-avg">Ср. чек: 0 ₽</span>
+                  </div>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Норма сбережений</span>
+                    <button type="button" class="text-link-btn" data-goto-view="budgets">Бюджеты →</button>
+                  </div>
+                  <div class="kpi-value tabular" id="kpi-savings-rate">0%</div>
+                  <div class="progress-track" style="margin-top:2px">
+                    <div class="progress-fill" id="kpi-goal-bar" style="width:0%"></div>
+                  </div>
+                  <div class="kpi-meta">
+                    <span class="kpi-subtext tabular" id="kpi-savings-sub">Цель месяца: 0 / 50 000 ₽</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Графики: Canvas API + SVG -->
+              <div class="charts-grid">
+                <article class="card chart-card-wide">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Динамика доходов и расходов</h2>
+                      <p class="card-subtitle" id="cashflow-subtitle">Автогруппировка по месяцам · Canvas API</p>
+                    </div>
+                    <div class="segmented" role="tablist" aria-label="Режим графика">
+                      <button type="button" class="seg-btn active" data-chart-mode="bars" aria-selected="true">Столбцы</button>
+                      <button type="button" class="seg-btn" data-chart-mode="line" aria-selected="false">Тренд баланса</button>
+                    </div>
+                  </div>
+
+                  <div class="chart-legend">
+                    <span class="legend-item"><i class="dot income"></i> Доходы</span>
+                    <span class="legend-item"><i class="dot expense"></i> Расходы</span>
+                    <span class="legend-item"><i class="dot balance"></i> Накопленный баланс</span>
+                  </div>
+
+                  <div class="chart-stage" id="cashflow-chart-wrap">
+                    <canvas id="cashflow-canvas" aria-label="График динамики доходов и расходов"></canvas>
+                    <div class="chart-empty hidden" id="cashflow-empty">
+                      <strong>Нет операций за выбранный период</strong>
+                      <span>Добавьте доход или расход, чтобы увидеть график динамики.</span>
+                    </div>
+                    <div class="chart-tooltip hidden" id="cashflow-tooltip" role="status"></div>
+                  </div>
+                </article>
+
+                <article class="card chart-card-side">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Структура категорий</h2>
+                      <p class="card-subtitle">SVG · Нажмите для фильтра</p>
+                    </div>
+                    <div class="segmented" role="tablist" aria-label="Тип диаграммы">
+                      <button type="button" class="seg-btn active" data-donut-type="expense" aria-selected="true">Расходы</button>
+                      <button type="button" class="seg-btn" data-donut-type="income" aria-selected="false">Доходы</button>
+                    </div>
+                  </div>
+
+                  <div class="donut-layout">
+                    <div class="donut-wrap" id="donut-chart"></div>
+                    <div class="donut-legend" id="donut-legend"></div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- ВКЛАДКА 2: ОПЕРАЦИИ (CRUD) -->
+            <section class="view-section" id="view-transactions" role="tabpanel" aria-label="Журнал операций">
+              <article class="card">
+                <div class="crud-toolbar">
+                  <div class="segmented" id="tx-type-tabs" role="tablist">
+                    <button type="button" class="seg-btn active" data-tx-type="all">Все</button>
+                    <button type="button" class="seg-btn" data-tx-type="income">Доходы</button>
+                    <button type="button" class="seg-btn" data-tx-type="expense">Расходы</button>
+                    <button type="button" class="seg-btn" data-tx-type="transfer">Переводы</button>
+                  </div>
+
+                  <div class="crud-filters">
+                    <div class="search-box">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                      <input type="search" id="tx-search" placeholder="Поиск (Ctrl+K)..." />
+                    </div>
+
+                    <select id="tx-filter-account" class="select-control" aria-label="Счёт">
+                      <option value="all">Все счета</option>
+                    </select>
+
+                    <select id="tx-filter-category" class="select-control" aria-label="Категория">
+                      <option value="all">Все категории</option>
+                    </select>
+
+                    <select id="tx-sort" class="select-control" aria-label="Сортировка">
+                      <option value="date-desc">Сначала новые</option>
+                      <option value="date-asc">Сначала старые</option>
+                      <option value="amount-desc">Сумма ↓</option>
+                      <option value="amount-asc">Сумма ↑</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="crud-summary-bar">
+                  <div class="crud-summary-stats">
+                    <span>Записей: <strong class="tabular" id="tx-count-label">0</strong></span>
+                    <span>Доходы: <strong class="text-income tabular" id="tx-sum-income">0 ₽</strong></span>
+                    <span>Расходы: <strong class="text-expense tabular" id="tx-sum-expense">0 ₽</strong></span>
+                    <span>Итог: <strong class="tabular" id="tx-sum-net">0 ₽</strong></span>
+                  </div>
+                  <div class="crud-bulk-actions">
+                    <button type="button" class="btn btn-danger btn-sm hidden" id="btn-bulk-delete">
+                      Удалить выбранные (<span id="bulk-count">0</span>)
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-clear-filters">
+                      Сбросить фильтры
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="tx-table" id="tx-table">
+                    <thead>
+                      <tr>
+                        <th class="col-check"><input type="checkbox" id="tx-select-all" aria-label="Выбрать все" /></th>
+                        <th>Дата</th>
+                        <th>Операция</th>
+                        <th>Категория / Маршрут</th>
+                        <th>Счёт</th>
+                        <th class="text-right">Сумма</th>
+                        <th class="text-right">Действия</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tx-table-body"></tbody>
+                  </table>
+                </div>
+
+                <div class="empty-state hidden" id="tx-empty-state">
+                  <h3>Операции не найдены</h3>
+                  <p>Измените параметры фильтрации или добавьте новую операцию.</p>
+                  <div class="empty-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-empty-clear">Сбросить фильтры</button>
+                    <button type="button" class="btn btn-primary" id="btn-empty-add">+ Добавить операцию</button>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- ВКЛАДКА 3: СЧЕТА И КОШЕЛЬКИ (CRUD) -->
+            <section class="view-section" id="view-accounts" role="tabpanel" aria-label="Счета и кошельки">
+              <div class="categories-toolbar">
+                <div>
+                  <h2 class="section-heading">Счета и кошельки</h2>
+                  <p class="card-subtitle">Внутренние переводы обновляют балансы счетов, не искажая доходы и расходы.</p>
+                </div>
+                <div class="row-actions" style="gap: 8px">
+                  <button type="button" class="btn btn-secondary" id="btn-quick-transfer">Перевод между счетами</button>
+                  <button type="button" class="btn btn-primary" id="btn-add-account">+ Новый счёт</button>
+                </div>
+              </div>
+
+              <div class="categories-grid" id="accounts-grid"></div>
+            </section>
+
+            <!-- ВКЛАДКА 4: БЮДЖЕТЫ И ЦЕЛИ -->
+            <section class="view-section" id="view-budgets" role="tabpanel" aria-label="Бюджеты и цели">
+              <div class="budget-overview-grid">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Месячный бюджет расходов</h2>
+                      <p class="card-subtitle" id="budgets-month-subtitle">Использование установленных лимитов</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" data-goto-view="categories">Категории →</button>
+                  </div>
+                  <div class="budget-big-metrics">
+                    <span class="kpi-value tabular" id="budgets-total-spent">0 ₽</span>
+                    <span class="kpi-subtext tabular" id="budgets-total-limit">из 0 ₽ лимита</span>
+                  </div>
+                  <div class="progress-track" style="margin: 12px 0 8px">
+                    <div class="progress-fill" id="budgets-total-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="budget-status-row">
+                    <span id="budgets-remaining-text">Остаток: 0 ₽</span>
+                    <span class="status-pill ok tabular" id="budgets-total-pct">0%</span>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Цель накоплений на месяц</h2>
+                      <p class="card-subtitle">Разница доходов и расходов за текущий месяц</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-goal">Изменить цель</button>
+                  </div>
+                  <div class="budget-big-metrics">
+                    <span class="kpi-value tabular" id="budgets-goal-saved">0 ₽</span>
+                    <span class="kpi-subtext tabular" id="budgets-goal-target">цель 50 000 ₽</span>
+                  </div>
+                  <div class="progress-track" style="margin: 12px 0 8px">
+                    <div class="progress-fill" id="budgets-goal-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="budget-status-row">
+                    <span id="budgets-goal-status">До цели осталось: 0 ₽</span>
+                    <span class="status-pill ok tabular" id="budgets-goal-pct">0%</span>
+                  </div>
+                </article>
+              </div>
+
+              <div class="categories-grid" id="budgets-cards-grid"></div>
+            </section>
+
+            <!-- ВКЛАДКА 5: КАТЕГОРИИ (CRUD) -->
+            <section class="view-section" id="view-categories" role="tabpanel" aria-label="Категории">
+              <div class="categories-toolbar">
+                <div class="segmented" id="cat-type-tabs" role="tablist">
+                  <button type="button" class="seg-btn active" data-cat-type="all">Все категории</button>
+                  <button type="button" class="seg-btn" data-cat-type="expense">Расходы</button>
+                  <button type="button" class="seg-btn" data-cat-type="income">Доходы</button>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-add-category">+ Новая категория</button>
+              </div>
+
+              <div class="categories-grid" id="categories-grid"></div>
+            </section>
+
+            <!-- ВКЛАДКА 6: АВТОПЛАТЕЖИ (CRUD) -->
+            <section class="view-section" id="view-recurring" role="tabpanel" aria-label="Автоплатежи">
+              <div class="categories-toolbar">
+                <div>
+                  <h2 class="section-heading">Шаблоны регулярных платежей</h2>
+                  <p class="card-subtitle">Зарплата, аренда, подписки и регулярные начисления по расписанию.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-add-recurring">+ Новый шаблон</button>
+              </div>
+
+              <div class="categories-grid" id="recurring-grid"></div>
+            </section>
+
+            <!-- ВКЛАДКА 7: ДАННЫЕ И НАСТРОЙКИ -->
+            <section class="view-section" id="view-settings" role="tabpanel" aria-label="Данные и настройки">
+              <div class="settings-grid">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Интерфейс и параметры</h2>
+                      <p class="card-subtitle">Настройки сохраняются автоматически в localStorage</p>
+                    </div>
+                  </div>
+                  <div class="settings-stack">
+                    <div class="form-field">
+                      <label for="settings-currency">Основная валюта</label>
+                      <select id="settings-currency">
+                        <option value="RUB">₽ Российский рубль (RUB)</option>
+                        <option value="UZS">сўм Узбекский сум (UZS)</option>
+                        <option value="USD">$ Доллар США (USD)</option>
+                        <option value="EUR">€ Евро (EUR)</option>
+                      </select>
+                    </div>
+
+                    <div class="form-field">
+                      <label>Тема оформления</label>
+                      <div class="segmented" id="settings-theme-switch">
+                        <button type="button" class="seg-btn active" data-set-theme="dark">Тёмная</button>
+                        <button type="button" class="seg-btn" data-set-theme="light">Светлая</button>
+                      </div>
+                    </div>
+
+                    <form id="form-settings-goal" class="settings-goal-form" novalidate>
+                      <div class="form-field" style="flex:1">
+                        <label for="settings-goal-input">Ежемесячная цель накоплений</label>
+                        <input type="number" id="settings-goal-input" min="0" step="500" required />
+                      </div>
+                      <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </form>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Экспорт и резервное копирование</h2>
+                      <p class="card-subtitle">Выгрузка журнала операций или полной копии базы</p>
+                    </div>
+                  </div>
+                  <div class="settings-stack">
+                    <div class="settings-action-card">
+                      <div>
+                        <strong>Экспорт журнала в CSV</strong>
+                        <p class="kpi-subtext">UTF-8 с BOM и разделителем «;» для корректного открытия кириллицы в Excel.</p>
+                      </div>
+                      <button type="button" class="btn btn-secondary" id="btn-export-csv">Скачать CSV</button>
+                    </div>
+
+                    <div class="settings-action-card">
+                      <div>
+                        <strong>Резервная копия в JSON</strong>
+                        <p class="kpi-subtext">Полный снимок счетов, категорий, операций, автоплатежей и настроек.</p>
+                      </div>
+                      <button type="button" class="btn btn-secondary" id="btn-export-json">Скачать JSON</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Импорт данных (JSON / CSV)</h2>
+                      <p class="card-subtitle">Восстановление копии или загрузка выписки из CSV</p>
+                    </div>
+                  </div>
+                  <form id="form-import" novalidate>
+                    <div class="form-error hidden" id="import-form-error" role="alert"></div>
+                    <div class="settings-stack">
+                      <div class="form-field">
+                        <label for="import-file-input">Файл (.json или .csv)</label>
+                        <input type="file" id="import-file-input" accept=".json,.csv,application/json,text/csv" required />
+                      </div>
+                      <div class="form-grid">
+                        <div class="form-field">
+                          <label for="import-mode">Режим импорта</label>
+                          <select id="import-mode">
+                            <option value="merge">Добавить к текущим</option>
+                            <option value="replace">Заменить базу (JSON)</option>
+                          </select>
+                        </div>
+                        <div class="form-field">
+                          <label for="import-target-account">Счёт для CSV</label>
+                          <select id="import-target-account"></select>
+                        </div>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Импортировать файл</button>
+                    </div>
+                  </form>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Управление тестовыми данными</h2>
+                      <p class="card-subtitle">Быстрый возврат к исходному набору операций за 12 месяцев</p>
+                    </div>
+                  </div>
+                  <div class="settings-action-card">
+                    <div>
+                      <strong>Сбросить демонстрационные данные</strong>
+                      <p class="kpi-subtext">Удалит текущие правки и восстановит исходные счета, категории, шаблоны и операции.</p>
+                    </div>
+                    <button type="button" class="btn btn-danger" id="btn-reset-demo">Сбросить демо</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: ОПЕРАЦИЯ (CREATE / UPDATE) -->
+    <div class="modal-overlay hidden" id="modal-transaction" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modal-tx-title">Новая операция</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-transaction" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <form id="form-transaction" novalidate>
+          <input type="hidden" id="tx-form-id" />
+
+          <div class="type-switch type-switch-3" role="radiogroup" aria-label="Тип операции">
+            <button type="button" class="type-option expense active" data-tx-form-type="expense">Расход</button>
+            <button type="button" class="type-option income" data-tx-form-type="income">Доход</button>
+            <button type="button" class="type-option transfer" data-tx-form-type="transfer">Перевод</button>
+          </div>
+
+          <div class="form-error hidden" id="tx-form-error" role="alert"></div>
+
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="tx-form-title">Название операции *</label>
+              <input type="text" id="tx-form-title" maxlength="120" placeholder="Например: Зарплата, Продукты или Перевод в копилку" required />
+            </div>
+
+            <div class="form-field">
+              <label for="tx-form-amount">Сумма (<span id="tx-form-currency">₽</span>) *</label>
+              <input type="number" id="tx-form-amount" min="0.01" step="0.01" placeholder="0.00" required />
+            </div>
+
+            <div class="form-field">
+              <label for="tx-form-date">Дата *</label>
+              <input type="date" id="tx-form-date" required />
+            </div>
+
+            <div class="form-field" id="tx-field-account">
+              <label for="tx-form-account" id="tx-label-account">Счёт *</label>
+              <select id="tx-form-account" required></select>
+            </div>
+
+            <div class="form-field" id="tx-field-category">
+              <label for="tx-form-category">Категория *</label>
+              <select id="tx-form-category" required></select>
+            </div>
+
+            <div class="form-field hidden" id="tx-field-to-account">
+              <label for="tx-form-to-account">На счёт *</label>
+              <select id="tx-form-to-account"></select>
+            </div>
+
+            <div class="form-field span-2">
+              <label for="tx-form-note">Описание</label>
+              <textarea id="tx-form-note" rows="2" maxlength="500" placeholder="Необязательный комментарий к операции"></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-transaction">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: КАТЕГОРИЯ (CREATE / UPDATE) -->
+    <div class="modal-overlay hidden" id="modal-category" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modal-cat-title">Новая категория</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-category" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <form id="form-category" novalidate>
+          <input type="hidden" id="cat-form-id" />
+
+          <div class="type-switch" role="radiogroup" aria-label="Тип категории">
+            <button type="button" class="type-option expense active" data-cat-form-type="expense">Расходы</button>
+            <button type="button" class="type-option income" data-cat-form-type="income">Доходы</button>
+          </div>
+
+          <div class="form-error hidden" id="cat-form-error" role="alert"></div>
+
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="cat-form-name">Название категории *</label>
+              <input type="text" id="cat-form-name" maxlength="50" placeholder="Например: Образование или Бонусы" required />
+            </div>
+
+            <div class="form-field span-2" id="cat-budget-field">
+              <label for="cat-form-budget">Месячный лимит бюджета (0 — без лимита)</label>
+              <input type="number" id="cat-form-budget" min="0" step="100" value="0" />
+            </div>
+
+            <div class="form-field span-2">
+              <label>Цвет категории</label>
+              <div class="color-swatches" id="cat-color-swatches"></div>
+            </div>
+
+            <div class="form-field span-2">
+              <label>Иконка</label>
+              <div class="icon-picker" id="cat-icon-picker"></div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-category">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить категорию</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: СЧЁТ / КОШЕЛЁК (CREATE / UPDATE) -->
+    <div class="modal-overlay hidden" id="modal-account" role="dialog" aria-modal="true" aria-labelledby="modal-acc-title">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2 id="modal-acc-title">Новый счёт</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-account" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <form id="form-account" novalidate>
+          <input type="hidden" id="acc-form-id" />
+          <div class="form-error hidden" id="acc-form-error" role="alert"></div>
+
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="acc-form-name">Название счёта *</label>
+              <input type="text" id="acc-form-name" maxlength="40" placeholder="Например: Зарплатная карта" required />
+            </div>
+
+            <div class="form-field">
+              <label for="acc-form-kind">Тип</label>
+              <select id="acc-form-kind">
+                <option value="card">Банковская карта</option>
+                <option value="cash">Наличные</option>
+                <option value="savings">Накопительный</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="acc-form-initial">Начальный остаток</label>
+              <input type="number" id="acc-form-initial" step="0.01" value="0" />
+            </div>
+
+            <div class="form-field span-2">
+              <label>Цвет счёта</label>
+              <div class="color-swatches" id="acc-color-swatches"></div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-account">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить счёт</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: ШАБЛОН АВТОПЛАТЕЖА (CREATE / UPDATE) -->
+    <div class="modal-overlay hidden" id="modal-recurring" role="dialog" aria-modal="true" aria-labelledby="modal-rec-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modal-rec-title">Новый автоплатёж</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-recurring" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <form id="form-recurring" novalidate>
+          <input type="hidden" id="rec-form-id" />
+
+          <div class="type-switch" role="radiogroup" aria-label="Тип автоплатежа">
+            <button type="button" class="type-option expense active" data-rec-form-type="expense">Регулярный расход</button>
+            <button type="button" class="type-option income" data-rec-form-type="income">Регулярный доход</button>
+          </div>
+
+          <div class="form-error hidden" id="rec-form-error" role="alert"></div>
+
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="rec-form-title">Название шаблона *</label>
+              <input type="text" id="rec-form-title" maxlength="100" placeholder="Например: Аренда квартиры или Аванс" required />
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-amount">Сумма *</label>
+              <input type="number" id="rec-form-amount" min="0.01" step="0.01" required />
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-freq">Периодичность</label>
+              <select id="rec-form-freq">
+                <option value="monthly">Ежемесячно</option>
+                <option value="biweekly">Раз в 2 недели</option>
+                <option value="weekly">Еженедельно</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-category">Категория *</label>
+              <select id="rec-form-category" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-account">Счёт *</label>
+              <select id="rec-form-account" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-next">Следующая дата *</label>
+              <input type="date" id="rec-form-next" required />
+            </div>
+
+            <div class="form-field">
+              <label for="rec-form-active">Статус</label>
+              <select id="rec-form-active">
+                <option value="1">Активен</option>
+                <option value="0">На паузе</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-recurring">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить шаблон</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: ПОДТВЕРЖДЕНИЕ -->
+    <div class="modal-overlay hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2 id="confirm-title">Подтвердите действие</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p id="confirm-message" class="confirm-message"></p>
+          <div class="form-field hidden" id="confirm-reassign-wrap">
+            <label for="confirm-reassign-select">Перенести существующие операции в:</label>
+            <select id="confirm-reassign-select"></select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Отмена</button>
+          <button type="button" class="btn btn-danger" id="btn-confirm-accept">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛ: ЦЕЛЬ НАКОПЛЕНИЙ -->
+    <div class="modal-overlay hidden" id="modal-goal" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2 id="modal-goal-title">Цель накоплений на месяц</h2>
+          <button type="button" class="icon-btn" data-close-modal="modal-goal" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <form id="form-goal" novalidate>
+          <div class="modal-body">
+            <div class="form-field">
+              <label for="goal-form-input">Ежемесячная цель сбережений</label>
+              <input type="number" id="goal-form-input" min="0" step="500" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-goal">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
